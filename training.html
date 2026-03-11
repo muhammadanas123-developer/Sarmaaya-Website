@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sarmaaya - Trading Trainings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#00a86b',
+                        'primary-dark': '#008f5a',
+                        secondary: '#1a3a4a',
+                        dark: '#0a1f2e',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .course-card { transition: all 0.3s ease; }
+        .course-card:hover { transform: translateY(-2px); }
+        .vertical-text {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transform: rotate(180deg);
+        }
+        .gradient-overlay {
+            background: linear-gradient(to right, rgba(10, 31, 46, 0.95), rgba(10, 31, 46, 0.7));
+        }
+        .skill-tag {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .register-btn {
+            background: linear-gradient(135deg, #00a86b 0%, #008f5a 100%);
+            transition: all 0.3s ease;
+        }
+        .register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 168, 107, 0.3);
+        }
+        .learn-more-btn {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        .learn-more-btn:hover { background: rgba(255, 255, 255, 0.3); }
+        .side-course {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .side-course:hover { transform: scale(1.02); }
+        .status-badge { backdrop-filter: blur(10px); }
+        .special-offer {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+        html { scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a1f2e; }
+        ::-webkit-scrollbar-thumb { background: #00a86b; border-radius: 4px; }
+        
+        @media (max-width: 768px) {
+            .vertical-text { writing-mode: horizontal-tb; transform: none; }
+            .special-offer { writing-mode: horizontal-tb; transform: none; }
+        }
+        
+        .fade-in { animation: fadeIn 0.6s ease-in; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-in-right { animation: slideInRight 0.6s ease-out; }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .nav-link { transition: all 0.2s ease; }
+        .nav-link:hover { color: #00a86b; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="index.html" class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary to-primary-dark rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-xl">S</span>
+                    </div>
+                    <span class="text-xl font-bold text-secondary">sarmaaya</span>
+                </a>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="markets.html" class="nav-link text-gray-700 font-medium">Markets</a>
+                    <div class="relative group">
+                        <button class="nav-link flex items-center gap-1 text-gray-700 font-medium py-5">
+                            Tools <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <div class="hidden group-hover:block absolute top-full left-0 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-2 z-50">
+                            <a href="zakat-calculator.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary">Zakat Calculator</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary">CAGR Calculator</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary">SIP Calculator</a>
+                        </div>
+                    </div>
+                    <a href="economy.html" class="nav-link text-gray-700 font-medium">Economy</a>
+                    <a href="trainings.html" class="nav-link text-primary font-medium">Trainings</a>
+                    <a href="learn.html" class="nav-link text-gray-700 font-medium">Learn</a>
+                    <a href="zar.html" class="nav-link text-gray-700 font-medium">ZAR</a>
+                    <a href="plans.html" class="nav-link text-gray-700 font-medium">Plans</a>
+                </div>
+                
+                <!-- Search & Auth -->
+                <div class="hidden md:flex items-center gap-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search" class="pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-primary w-48">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                    <a href="signup.html" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">Sign Up</a>
+                    <a href="login.html" class="px-4 py-2 bg-secondary text-white rounded-lg text-sm font-medium hover:bg-opacity-90 transition-colors">Login</a>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <button class="md:hidden text-gray-700" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t">
+            <div class="px-4 py-3 space-y-3">
+                <a href="markets.html" class="block text-gray-700 font-medium">Markets</a>
+                <a href="tools.html" class="block text-gray-700 font-medium">Tools</a>
+                <a href="economy.html" class="block text-gray-700 font-medium">Economy</a>
+                <a href="trainings.html" class="block text-primary font-medium">Trainings</a>
+                <a href="learn.html" class="block text-gray-700 font-medium">Learn</a>
+                <div class="flex gap-3 pt-3">
+                    <a href="signup.html" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-center">Sign Up</a>
+                    <a href="login.html" class="flex-1 px-4 py-2 bg-secondary text-white rounded-lg text-sm font-medium text-center">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="flex flex-col lg:flex-row min-h-screen">
+        
+        <!-- Left Side - Featured Course -->
+        <div class="lg:w-1/2 relative overflow-hidden">
+            <div class="absolute inset-0">
+                <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=1200&h=800&fit=crop" alt="Trainer" class="w-full h-full object-cover">
+                <div class="gradient-overlay absolute inset-0"></div>
+            </div>
+            
+            <div class="relative z-10 p-6 md:p-10 lg:p-12 text-white min-h-screen flex flex-col justify-center fade-in">
+                <div class="mb-4">
+                    <span class="inline-flex items-center gap-2 bg-yellow-500 text-dark px-4 py-1.5 rounded-full text-sm font-semibold">
+                        <i class="fas fa-graduation-cap"></i> Batch 18
+                    </span>
+                </div>
+                <p class="text-gray-300 text-sm mb-2 font-medium">Syed Muhammad Faraz</p>
+                <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight">
+                    TRADING MASTERY 3.0 <i class="fas fa-external-link-alt text-2xl ml-2 text-primary"></i>
+                </h1>
+                <div class="space-y-2 mb-6 text-gray-300">
+                    <p class="flex items-start gap-2"><span class="text-primary font-bold">1.</span><span>1 Year Sarmaaya Prem Worth PKR 72000</span></p>
+                    <p class="flex items-start gap-2"><span class="text-primary font-bold">2.</span><span>Money Mindset Training Worth 99 USD!</span></p>
+                </div>
+                <div class="mb-6">
+                    <p class="text-sm text-gray-400 mb-3">Skills:</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="skill-tag px-4 py-1.5 rounded-full text-sm border border-gray-600">Stocks</span>
+                        <span class="skill-tag px-4 py-1.5 rounded-full text-sm border border-gray-600">Commodities</span>
+                        <span class="skill-tag px-4 py-1.5 rounded-full text-sm border border-gray-600">Forex</span>
+                        <span class="skill-tag px-4 py-1.5 rounded-full text-sm border border-gray-600">Crypto</span>
+                        <span class="skill-tag px-4 py-1.5 rounded-full text-sm border border-gray-600">Lifelong Wealth</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <p class="text-sm text-gray-400 mb-1">Full Payment</p>
+                        <p class="text-2xl md:text-3xl font-bold">$999 USD</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-400 mb-1">Pay in 4 Installments</p>
+                        <p class="text-2xl md:text-3xl font-bold">$275 USD <span class="text-sm font-normal text-gray-400">each</span></p>
+                    </div>
+                </div>
+                <div class="mb-8">
+                    <p class="text-sm text-gray-400 mb-1">Registration Dates</p>
+                    <p class="text-lg font-semibold">Starting from 27th Jan - 30th March, 2026</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button class="learn-more-btn flex-1 py-3.5 rounded-lg font-semibold text-center border border-white/30">Learn More</button>
+                    <button class="register-btn flex-1 py-3.5 rounded-lg font-semibold text-center text-white" onclick="registerNow()">Register Now</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Side - Other Courses -->
+        <div class="lg:w-1/2 bg-secondary relative overflow-hidden">
+            <div class="grid grid-cols-2 h-full">
+                <div class="side-course relative overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=800&fit=crop" alt="Investment Mastery" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity">
+                    <div class="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/50 to-transparent"></div>
+                    <div class="absolute top-4 left-4">
+                        <span class="status-badge bg-green-500/90 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                            <span class="w-2 h-2 bg-white rounded-full animate-pulse"></span> Open
+                        </span>
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-4 md:p-6">
+                        <h3 class="vertical-text text-white text-xl md:text-2xl font-bold tracking-wider hidden md:block">INVESTMENT MASTERY 3.0</h3>
+                        <h3 class="text-white text-lg font-bold md:hidden">INVESTMENT MASTERY 3.0</h3>
+                    </div>
+                </div>
+                
+                <div class="side-course relative overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&h=800&fit=crop" alt="Forex Fundamentals" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity">
+                    <div class="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/50 to-transparent"></div>
+                    <div class="absolute top-4 left-4">
+                        <span class="status-badge bg-green-500/90 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                            <span class="w-2 h-2 bg-white rounded-full animate-pulse"></span> Open
+                        </span>
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-4 md:p-6">
+                        <h3 class="vertical-text text-white text-xl md:text-2xl font-bold tracking-wider hidden md:block">FOREX FUNDAMENTALS</h3>
+                        <h3 class="text-white text-lg font-bold md:hidden">FOREX FUNDAMENTALS</h3>
+                    </div>
+                </div>
+                
+                <div class="side-course relative overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600&h=800&fit=crop" alt="Money Mindset" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity">
+                    <div class="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/50 to-transparent"></div>
+                    <div class="absolute top-4 left-4">
+                        <span class="status-badge bg-red-500/90 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                            <span class="w-2 h-2 bg-white rounded-full"></span> Closed
+                        </span>
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-4 md:p-6">
+                        <h3 class="vertical-text text-white text-xl md:text-2xl font-bold tracking-wider hidden md:block">MONEY MINDSET</h3>
+                        <h3 class="text-white text-lg font-bold md:hidden">MONEY MINDSET</h3>
+                    </div>
+                </div>
+                
+                <div class="side-course relative overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&h=800&fit=crop" alt="Crypto Fundamentals" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity">
+                    <div class="absolute inset-0 bg-gradient-to-t from-secondary via-secondary/50 to-transparent"></div>
+                    <div class="absolute top-4 left-4">
+                        <span class="status-badge bg-green-500/90 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                            <span class="w-2 h-2 bg-white rounded-full animate-pulse"></span> Open
+                        </span>
+                    </div>
+                    <div class="absolute top-4 right-4 hidden md:block">
+                        <div class="special-offer bg-yellow-400 text-dark px-2 py-4 rounded text-xs font-bold tracking-wider">SPECIAL OFFER SAVE 20% TODAY</div>
+                    </div>
+                    <div class="absolute top-4 right-4 md:hidden">
+                        <div class="bg-yellow-400 text-dark px-3 py-1 rounded text-xs font-bold">SAVE 20%</div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-4 md:p-6">
+                        <h3 class="vertical-text text-white text-xl md:text-2xl font-bold tracking-wider hidden md:block">CRYPTO FUNDAMENTALS</h3>
+                        <h3 class="text-white text-lg font-bold md:hidden">CRYPTO FUNDAMENTALS</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Button -->
+    <a href="https://wa.me/your-number" target="_blank" class="fixed bottom-6 right-6 bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-2 transition-all hover:scale-105 z-50">
+        <i class="fab fa-whatsapp text-xl"></i>
+        <span class="font-medium">Message Us</span>
+    </a>
+
+    <!-- Registration Modal -->
+    <div id="registerModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-8 relative slide-in-right">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-graduation-cap text-2xl text-primary"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">Register for Trading Mastery 3.0</h2>
+                <p class="text-gray-500 mt-2">Batch 18 - Starting Jan 27, 2026</p>
+            </div>
+            <form class="space-y-4" onsubmit="submitRegistration(event)">
+                <input type="text" placeholder="Full Name" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary" required>
+                <input type="email" placeholder="Email Address" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary" required>
+                <input type="tel" placeholder="Phone Number" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary" required>
+                <select class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-primary" required>
+                    <option value="">Select Payment Plan</option>
+                    <option value="full">Full Payment - $999 USD</option>
+                    <option value="installment">4 Installments - $275 USD each</option>
+                </select>
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-primary-dark transition-colors">Complete Registration</button>
+            </form>
+            <p class="text-center text-sm text-gray-500 mt-4"><i class="fas fa-lock mr-1"></i> Secure payment powered by Stripe</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+        
+        function registerNow() {
+            const modal = document.getElementById('registerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('registerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        
+        document.getElementById('registerModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+        
+        function submitRegistration(e) {
+            e.preventDefault();
+            alert('Registration submitted successfully! Check your email for confirmation.');
+            closeModal();
+        }
+        
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) nav.classList.add('shadow-md');
+            else nav.classList.remove('shadow-md');
+        });
+        
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        
+        document.querySelectorAll('.side-course').forEach((el, index) => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = `all 0.6s ease ${index * 0.1}s`;
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

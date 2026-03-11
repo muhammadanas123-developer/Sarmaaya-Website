@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAR - Portfolio Management | Sarmaaya</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#00a86b',
+                        'primary-dark': '#008f5a',
+                        secondary: '#1a3a4a',
+                        danger: '#dc3545',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sarmaaya-logo {
+            background: linear-gradient(135deg, #00a86b 0%, #008f5a 100%);
+        }
+        
+        /* Stock Ticker Styles */
+        .stock-ticker {
+            background: #f8f9fa;
+            border-top: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        /* Animated Ticker */
+        @keyframes ticker-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .ticker-wrapper {
+            overflow: hidden;
+            width: 100%;
+        }
+        
+        .ticker-content {
+            display: flex;
+            animation: ticker-scroll 30s linear infinite;
+            width: fit-content;
+        }
+        
+        .ticker-content:hover {
+            animation-play-state: paused;
+        }
+        
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 20px;
+            border-right: 1px solid #dc3545;
+            white-space: nowrap;
+        }
+        
+        .ticker-item:last-child {
+            border-right: none;
+        }
+        
+        /* KSE100 Special Styling */
+        .kse-item {
+            border-right: 2px solid #dc3545;
+            padding-right: 20px;
+            margin-right: 10px;
+        }
+        
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-white text-gray-800 font-sans antialiased">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="container mx-auto px-4 h-16 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="index.html" class="flex items-center gap-2">
+                <div class="w-8 h-8 sarmaaya-logo rounded flex items-center justify-center">
+                    <div class="w-4 h-4 bg-white transform rotate-45 rounded-sm"></div>
+                </div>
+                <span class="text-xl font-bold text-secondary">Sarmaaya</span>
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-gray-700">
+                <a href="#" class="hover:text-primary flex items-center gap-1">Markets <i class="fas fa-chevron-down text-xs"></i></a>
+                <a href="#" class="hover:text-primary flex items-center gap-1">Tools <i class="fas fa-chevron-down text-xs"></i></a>
+                <a href="#" class="hover:text-primary">Economy</a>
+                <a href="#" class="hover:text-primary">Trainings</a>
+                <a href="learn.html" class="hover:text-primary">Learn</a>
+                <span class="text-primary font-semibold border-b-2 border-primary pb-0.5">ZAR</span>
+                <a href="plans.html" class="hover:text-primary">Plans</a>
+                <div class="flex items-center gap-2 text-gray-400 ml-2">
+                    <i class="fas fa-search text-sm"></i>
+                    <span class="text-sm">Search</span>
+                </div>
+            </nav>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-3">
+                <a href="signup.html" class="px-4 py-2 text-sm font-medium text-secondary border border-secondary rounded-lg hover:bg-secondary hover:text-white transition">Sign Up</a>
+                <a href="login.html" class="px-4 py-2 text-sm font-medium bg-secondary text-white rounded-lg hover:bg-opacity-90 transition">Login</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== ANIMATED STOCK TICKER ==================== -->
+    <div class="stock-ticker py-2">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center">
+                <!-- KSE100 Static -->
+                <div class="flex items-center gap-2 shrink-0 kse-item mr-4">
+                    <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                        KSE100 <i class="fas fa-chevron-down text-xs"></i>
+                    </span>
+                    <span class="text-danger font-semibold text-sm">-3702.50</span>
+                    <span class="text-danger text-xs font-medium flex items-center gap-1">
+                        <i class="fas fa-arrow-down text-xs"></i> -1.97%
+                    </span>
+                </div>
+                
+                <!-- Animated Scrolling Stocks -->
+                <div class="ticker-wrapper flex-1">
+                    <div class="ticker-content" id="ticker-animation">
+                        <!-- First Set -->
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                EFERT <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">235.06</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -1.29%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                ENGROH <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">272.91</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -1.45%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                FABL <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">96.78</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -2.24%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                FATIMA <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">179.51</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -4.27%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                ABL <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">200.04</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -2.40%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                ABOT <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">1147.59</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -2.61%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                AGP <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">213.77</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -0.58%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                AICL <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">104.66</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -3.22%
+                            </span>
+                        </div>
+                        
+                        <!-- Duplicate Set for Seamless Loop -->
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                EFERT <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">235.06</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -1.29%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                ENGROH <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">272.91</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -1.45%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                FABL <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">96.78</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -2.24%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                FATIMA <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">179.51</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -4.27%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                ABL <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">200.04</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -2.40%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                ABOT <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">1147.59</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -2.61%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                AGP <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">213.77</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -0.58%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm flex items-center gap-1">
+                                AICL <i class="fas fa-building text-xs text-gray-400"></i>
+                            </span>
+                            <span class="text-gray-600 text-sm">104.66</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -3.22%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="min-h-[60vh] flex items-center justify-center py-20">
+        <div class="container mx-auto px-4 text-center max-w-2xl">
+            <h1 class="text-3xl md:text-4xl font-bold text-secondary mb-6">
+                Upgrade to Premium for Portfolio Management
+            </h1>
+            <p class="text-gray-600 text-lg mb-8 leading-relaxed">
+                You've accessed the Zar page, which is a premium feature. To start managing and tracking your portfolios, simply upgrade to our Premium Plan.
+            </p>
+            <a href="plans.html" class="inline-block bg-secondary hover:bg-secondary/90 text-white font-semibold py-3 px-8 rounded-lg transition shadow-lg hover:shadow-xl">
+                Upgrade to Premium
+            </a>
+            <div class="mt-6">
+                <p class="text-sm text-gray-500">Already have an account? <a href="login.html" class="text-primary hover:underline">Login here</a></p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-secondary text-white pt-12 pb-6 mt-auto">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 sarmaaya-logo rounded flex items-center justify-center">
+                            <div class="w-4 h-4 bg-white transform rotate-45 rounded-sm"></div>
+                        </div>
+                        <span class="text-lg font-bold">sarmaaya.pk</span>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3 text-sm">Products</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Trainings</a></li>
+                        <li><a href="#" class="hover:text-white transition">Market Overview</a></li>
+                        <li><a href="#" class="hover:text-white transition">Portfolio</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3 text-sm">Company</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Careers</a></li>
+                        <li><a href="#" class="hover:text-white transition">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3 text-sm">Account</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="login.html" class="hover:text-white transition">Login</a></li>
+                        <li><a href="signup.html" class="hover:text-white transition">Sign Up</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-6 text-center text-xs text-gray-500">
+                &copy; 2026 SARMAAYA.PK
+            </div>
+        </div>
+    </footer>
+
+    <!-- Message Us Button -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <button class="bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-full shadow-lg flex items-center gap-2 transition hover:scale-105">
+            <i class="fab fa-whatsapp text-lg"></i>
+            <span class="text-sm font-medium">Message Us</span>
+        </button>
+    </div>
+
+    <script>
+        // Optional: Dynamic ticker speed adjustment based on screen width
+        function adjustTickerSpeed() {
+            const ticker = document.getElementById('ticker-animation');
+            const width = window.innerWidth;
+            
+            if (width < 768) {
+                ticker.style.animationDuration = '20s'; // Faster on mobile
+            } else {
+                ticker.style.animationDuration = '30s'; // Normal on desktop
+            }
+        }
+
+        window.addEventListener('resize', adjustTickerSpeed);
+        adjustTickerSpeed(); // Initial call
+    </script>
+
+</body>
+</html>

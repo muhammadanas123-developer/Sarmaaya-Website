@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sarmaaya - Select Your Plan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#00a86b',
+                        'primary-dark': '#008f5a',
+                        secondary: '#1a3a4a',
+                        accent: '#ffc107',
+                        danger: '#dc3545',
+                        success: '#28a745',
+                        bg: '#f8f9fa',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        'table-header': '#0a2e36',
+                        'table-row': '#f0f4f8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg {
+            background: linear-gradient(135deg, #0f4c3a 0%, #0d3b2e 50%, #0a2e24 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark-card {
+            background: linear-gradient(135deg, #0f4c5c 0%, #0a3d3d 100%);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+        .popular-badge {
+            background: linear-gradient(90deg, #00d4aa, #00a86b);
+        }
+        .plan-card { transition: all 0.3s ease; }
+        .plan-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+        .sarmaaya-logo {
+            background: linear-gradient(135deg, #00a86b 0%, #008f5a 100%);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #00a86b 0%, #008f5a 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 168, 107, 0.3);
+        }
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover { background: #d1d5db; }
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: #4b5563;
+        }
+        .dark-card .feature-list li { color: #d1d5db; }
+        .feature-list li i {
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .price-tag {
+            font-size: 28px;
+            font-weight: 700;
+            color: #111827;
+        }
+        .dark-card .price-tag { color: white; }
+        
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: #e5e7eb;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .toggle-switch.active { background: #00a86b; }
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+
+        .compare-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+        .compare-table th {
+            background: #0a2e36;
+            color: white;
+            padding: 16px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+        .compare-table th:first-child {
+            text-align: left;
+            width: 200px;
+        }
+        .compare-table th:last-child { border-right: none; }
+        .compare-table td {
+            padding: 12px;
+            font-size: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            border-right: 1px solid #e5e7eb;
+            text-align: center;
+            color: #374151;
+        }
+        .compare-table td:first-child {
+            text-align: left;
+            background: #f8fafc;
+            font-weight: 500;
+            color: #1f2937;
+            border-left: 1px solid #e5e7eb;
+        }
+        .compare-table tr:nth-child(even) td { background: #f0f4f8; }
+        .compare-table tr:nth-child(even) td:first-child { background: #e8eef3; }
+        .check-green { color: #00a86b; }
+        .cross-red { color: #dc3545; }
+        .footer-dark { background: #0a1f2e; }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2">
+                <div class="w-8 h-8 sarmaaya-logo rounded flex items-center justify-center">
+                    <div class="w-4 h-4 bg-white transform rotate-45 rounded-sm"></div>
+                </div>
+                <span class="text-xl font-bold text-secondary">Sarmaaya</span>
+            </a>
+            <div class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-700">
+                <a href="#" class="hover:text-primary flex items-center gap-1">Markets <i class="fas fa-chevron-down text-xs"></i></a>
+                <div class="relative group">
+                    <button class="hover:text-primary flex items-center gap-1">Tools <i class="fas fa-chevron-down text-xs"></i></button>
+                    <div class="hidden group-hover:block absolute top-full left-0 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-2 z-50">
+                        <a href="zakat-calculator.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary">Zakat Calculator</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary">CAGR Calculator</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary">SIP Calculator</a>
+                    </div>
+                </div>
+                <a href="#" class="hover:text-primary">Economy</a>
+                <a href="trainings.html" class="hover:text-primary">Trainings</a>
+                <a href="learn.html" class="hover:text-primary">Learn</a>
+                <a href="zar.html" class="hover:text-primary">ZAR</a>
+                <span class="text-primary font-semibold border-b-2 border-primary pb-0.5">Plans</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-2 bg-gray-100 rounded-lg px-3 py-1.5">
+                    <i class="fas fa-search text-gray-400 text-sm"></i>
+                    <input type="text" placeholder="Search" class="bg-transparent border-none outline-none text-sm w-20">
+                </div>
+                <a href="signup.html" class="px-4 py-2 text-sm font-medium text-secondary border border-secondary rounded-lg hover:bg-secondary hover:text-white transition">Sign Up</a>
+                <a href="login.html" class="px-4 py-2 text-sm font-medium bg-secondary text-white rounded-lg hover:bg-opacity-90 transition">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Pricing Section -->
+    <div class="gradient-bg relative pt-8 pb-16">
+        <div class="container mx-auto px-4 text-center">
+            
+            <div class="flex justify-center items-center gap-2 mb-6 text-sm">
+                <span class="bg-white/10 text-white px-3 py-1 rounded-full backdrop-blur-sm">Sarmaaya</span>
+                <span class="text-white/60">Forex Dashboard</span>
+            </div>
+
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Select Your Plan</h1>
+            <p class="text-white/80 text-lg max-w-2xl mx-auto mb-8">
+                Choose between two flexible plans that cater to both casual users and active investors. Pick the one that fits your needs and start your journey today!
+            </p>
+
+            <!-- Toggle -->
+            <div class="flex justify-center items-center gap-4 mb-12">
+                <span class="text-white/80 text-sm font-medium" id="monthly-text">Monthly</span>
+                <div class="toggle-switch active" id="billing-toggle">
+                    <div class="toggle-slider"></div>
+                </div>
+                <span class="text-white text-sm font-medium" id="yearly-text">Yearly <span class="text-yellow-300 text-xs">(20% OFF)</span></span>
+            </div>
+
+            <!-- Pricing Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 max-w-7xl mx-auto">
+
+                <!-- Free Plan -->
+                <div class="plan-card glass-card rounded-2xl p-5 text-left relative">
+                    <div class="mb-3">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-lock-open text-gray-400"></i>
+                            <h3 class="text-lg font-bold text-gray-800">Free</h3>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-2">For beginners exploring the basics of investing.</p>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-xs text-gray-500">PKR</span>
+                            <span class="price-tag price-display" data-monthly="0" data-yearly="0">0</span>
+                            <span class="text-xs text-gray-500 billing-text">/mo</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 mb-3 py-2 border-t border-b border-gray-100">
+                        <div class="w-5 h-5 sarmaaya-logo rounded flex items-center justify-center">
+                            <div class="w-2.5 h-2.5 bg-white transform rotate-45 rounded-sm"></div>
+                        </div>
+                        <span class="text-xs font-bold text-secondary">sarmaaya</span>
+                    </div>
+
+                    <ul class="feature-list mb-4">
+                        <li><i class="fas fa-check text-primary text-xs"></i> Real time Market Data</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Historical Financials and Ratios</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Advanced Charting Tools</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Sector and Industry Analysis</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Early Access To Beta Features</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Calculator Tools</li>
+                    </ul>
+
+                    <a href="signup.html" class="block w-full btn-secondary py-2.5 rounded-lg text-sm font-semibold flex items-center justify-between px-3 text-center">
+                        Get Started <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <!-- Pro Plan -->
+                <div class="plan-card glass-card rounded-2xl p-5 text-left relative">
+                    <div class="mb-3">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-rocket text-primary"></i>
+                            <h3 class="text-lg font-bold text-gray-800">Pro</h3>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-2">For active investors looking for more insights and control.</p>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-xs text-gray-500">PKR</span>
+                            <span class="price-tag price-display" data-monthly="3200" data-yearly="2560">3200</span>
+                            <span class="text-xs text-gray-500 billing-text">/mo</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 mb-3 py-2 border-t border-b border-gray-100">
+                        <div class="w-5 h-5 sarmaaya-logo rounded flex items-center justify-center">
+                            <div class="w-2.5 h-2.5 bg-white transform rotate-45 rounded-sm"></div>
+                        </div>
+                        <span class="text-xs font-bold text-secondary">sarmaaya</span>
+                    </div>
+
+                    <ul class="feature-list mb-2 text-xs">
+                        <li><i class="fas fa-check text-primary text-xs"></i> Real time Market Data</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Historical Financials and Ratios</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Advanced Charting Tools</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Sector and Industry Analysis</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Early Access To Beta Features</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Calculator Tools</li>
+                    </ul>
+
+                    <div class="mb-3 py-2 border-t border-gray-100">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-primary font-bold text-sm">Z</span>
+                            <span class="text-xs font-bold text-gray-600">zar</span>
+                        </div>
+                        <ul class="feature-list text-xs">
+                            <li><i class="fas fa-check text-primary text-xs"></i> 3 portfolio</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> Up to 10.00M</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> 3-year holding analytics</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> 3 watchlist</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> 3 Alerts</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> Automated Payouts</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> Holding Notifications</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> Manual Payout</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> Tax Deductions</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> Manual Deductions</li>
+                        </ul>
+                    </div>
+
+                    <a href="signup.html" class="block w-full btn-secondary py-2.5 rounded-lg text-sm font-semibold flex items-center justify-between px-3 text-center">
+                        Get Started <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <!-- Premium Plan (Most Popular) -->
+                <div class="plan-card dark-card rounded-2xl p-5 text-left relative transform scale-105 z-10">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                        <span class="popular-badge text-white text-xs font-bold px-4 py-1 rounded-full shadow-lg">Most Popular</span>
+                    </div>
+
+                    <div class="mb-3 mt-2">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-crown text-yellow-400"></i>
+                            <h3 class="text-lg font-bold text-white">Premium</h3>
+                        </div>
+                        <p class="text-xs text-gray-300 mb-2">For experienced investors needing advanced tools and data.</p>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-xs text-gray-400">PKR</span>
+                            <span class="price-tag text-white price-display" data-monthly="4800" data-yearly="3840">4800</span>
+                            <span class="text-xs text-gray-400 billing-text">/mo</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 mb-3 py-2 border-t border-b border-white/10">
+                        <div class="w-5 h-5 sarmaaya-logo rounded flex items-center justify-center">
+                            <div class="w-2.5 h-2.5 bg-white transform rotate-45 rounded-sm"></div>
+                        </div>
+                        <span class="text-xs font-bold text-white">sarmaaya</span>
+                    </div>
+
+                    <ul class="feature-list mb-2 text-xs">
+                        <li class="text-gray-300"><i class="fas fa-check text-cyan-400 text-xs"></i> Real time Market Data</li>
+                        <li class="text-gray-300"><i class="fas fa-check text-cyan-400 text-xs"></i> Historical Financials and Ratios</li>
+                        <li class="text-gray-300"><i class="fas fa-check text-cyan-400 text-xs"></i> Advanced Charting Tools</li>
+                        <li class="text-gray-300"><i class="fas fa-check text-cyan-400 text-xs"></i> Sector and Industry Analysis</li>
+                        <li class="text-gray-300"><i class="fas fa-check text-cyan-400 text-xs"></i> Early Access To Beta Features</li>
+                        <li class="text-gray-300"><i class="fas fa-check text-cyan-400 text-xs"></i> Calculator Tools</li>
+                    </ul>
+
+                    <div class="mb-3 py-2 border-t border-white/10">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-primary font-bold text-sm">Z</span>
+                            <span class="text-xs font-bold text-gray-300">zar</span>
+                        </div>
+                        <p class="text-xs text-cyan-400 mb-2">Everything in Pro Plan</p>
+                        <ul class="feature-list text-xs">
+                            <li class="text-gray-300"><i class="fas fa-check text-cyan-400 text-xs"></i> 5 portfolio</li>
+                            <li class="text-gray-300"><i class="fas fa-check text-cyan-400 text-xs"></i> Up to 20M</li>
+                            <li class="text-gray-300"><i class="fas fa-check text-cyan-400 text-xs"></i> 5-year holding analytics</li>
+                            <li class="text-gray-300"><i class="fas fa-check text-cyan-400 text-xs"></i> 5 watchlist</li>
+                            <li class="text-gray-300"><i class="fas fa-check text-cyan-400 text-xs"></i> 5 Alerts</li>
+                        </ul>
+                    </div>
+
+                    <a href="signup.html" class="block w-full btn-primary py-2.5 rounded-lg text-sm font-semibold text-white flex items-center justify-between px-3 shadow-lg text-center">
+                        Get Started <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <!-- Elite Plan -->
+                <div class="plan-card glass-card rounded-2xl p-5 text-left relative">
+                    <div class="mb-3">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-gem text-purple-500"></i>
+                            <h3 class="text-lg font-bold text-gray-800">Elite <span class="text-xs font-normal text-gray-500">(Alumni Only)</span></h3>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-2">For experienced investors needing advanced tools and data.</p>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-xs text-gray-500">PKR</span>
+                            <span class="price-tag price-display" data-monthly="2400" data-yearly="1920">2400</span>
+                            <span class="text-xs text-gray-500 billing-text">/mo</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 mb-3 py-2 border-t border-b border-gray-100">
+                        <div class="w-5 h-5 sarmaaya-logo rounded flex items-center justify-center">
+                            <div class="w-2.5 h-2.5 bg-white transform rotate-45 rounded-sm"></div>
+                        </div>
+                        <span class="text-xs font-bold text-secondary">sarmaaya</span>
+                    </div>
+
+                    <ul class="feature-list mb-2 text-xs">
+                        <li><i class="fas fa-check text-primary text-xs"></i> Real time Market Data</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Historical Financials and Ratios</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Advanced Charting Tools</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Sector and Industry Analysis</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Early Access To Beta Features</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Calculator Tools</li>
+                    </ul>
+
+                    <div class="mb-3 py-2 border-t border-gray-100">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-primary font-bold text-sm">Z</span>
+                            <span class="text-xs font-bold text-gray-600">zar</span>
+                        </div>
+                        <p class="text-xs text-primary mb-2">Everything in Pro Plan</p>
+                        <ul class="feature-list text-xs">
+                            <li><i class="fas fa-check text-primary text-xs"></i> 5 portfolio</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> Up to 50M</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> 10-year holding analytics</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> 10 watchlist</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> 10 Alerts</li>
+                        </ul>
+                    </div>
+
+                    <a href="signup.html" class="block w-full btn-secondary py-2.5 rounded-lg text-sm font-semibold flex items-center justify-between px-3 text-center">
+                        Get Started <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="plan-card glass-card rounded-2xl p-5 text-left relative">
+                    <div class="mb-3">
+                        <div class="flex items-center gap-2 mb-2">
+                            <i class="fas fa-building text-gray-600"></i>
+                            <h3 class="text-lg font-bold text-gray-800">Enterprise</h3>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-2">For large-scale investors or businesses requiring full customization and support.</p>
+                        <div class="flex items-baseline gap-1">
+                            <span class="price-tag text-xl">Customise</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 mb-3 py-2 border-t border-b border-gray-100">
+                        <div class="w-5 h-5 sarmaaya-logo rounded flex items-center justify-center">
+                            <div class="w-2.5 h-2.5 bg-white transform rotate-45 rounded-sm"></div>
+                        </div>
+                        <span class="text-xs font-bold text-secondary">sarmaaya</span>
+                    </div>
+
+                    <ul class="feature-list mb-2 text-xs">
+                        <li><i class="fas fa-check text-primary text-xs"></i> Real time Market Data</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Historical Financials and Ratios</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Advanced Charting Tools</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Sector and Industry Analysis</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Early Access To Beta Features</li>
+                        <li><i class="fas fa-check text-primary text-xs"></i> Calculator Tools</li>
+                    </ul>
+
+                    <div class="mb-3 py-2 border-t border-gray-100">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-primary font-bold text-sm">Z</span>
+                            <span class="text-xs font-bold text-gray-600">zar</span>
+                        </div>
+                        <p class="text-xs text-primary mb-2">Everything in Premium Plan</p>
+                        <ul class="feature-list text-xs">
+                            <li><i class="fas fa-check text-primary text-xs"></i> Unlimited portfolio</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> Up to 100M</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> All year holding analytics</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> 10 watchlist</li>
+                            <li><i class="fas fa-check text-primary text-xs"></i> Unlimited Alerts</li>
+                        </ul>
+                    </div>
+
+                    <a href="signup.html" class="block w-full btn-secondary py-2.5 rounded-lg text-sm font-semibold flex items-center justify-between px-3 text-center">
+                        Contact Us <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Compare Plans Section -->
+    <div class="bg-white py-12">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold text-gray-800 mb-2 text-center">Compare Plans</h2>
+            <p class="text-gray-500 text-sm text-center max-w-2xl mx-auto mb-8">
+                Choose between flexible plans that cater to both casual users and active investors. Pick the one that fits your needs and start your journey today!
+            </p>
+
+            <!-- Comparison Table -->
+            <div class="overflow-x-auto">
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 sarmaaya-logo rounded flex items-center justify-center">
+                                        <div class="w-3 h-3 bg-white transform rotate-45 rounded-sm"></div>
+                                    </div>
+                                    <span class="text-xs">sarmaaya.pk</span>
+                                </div>
+                            </th>
+                            <th>Free</th>
+                            <th>Pro</th>
+                            <th>Premium</th>
+                            <th>Elite<br><span class="text-xs font-normal opacity-70">(Alumni Only)</span></th>
+                            <th>Enterprise</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>No Ads</td>
+                            <td><i class="fas fa-times cross-red"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                        </tr>
+                        <tr>
+                            <td>Delayed Data</td>
+                            <td>5 min delay</td>
+                            <td>No delay</td>
+                            <td>No delay</td>
+                            <td>No delay</td>
+                            <td>No delay</td>
+                        </tr>
+                        <tr>
+                            <td>Historic Data</td>
+                            <td>1 Year</td>
+                            <td>5 Year</td>
+                            <td>5 Year</td>
+                            <td>5 Year</td>
+                            <td>5 Year</td>
+                        </tr>
+                        <tr>
+                            <td colspan="6" class="bg-gray-100">
+                                <div class="flex items-center gap-2 py-2">
+                                    <span class="text-primary font-bold text-lg">Z</span>
+                                    <span class="font-bold text-gray-700">zar</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Number of Portfolio</td>
+                            <td>0</td>
+                            <td>3</td>
+                            <td>5</td>
+                            <td>5</td>
+                            <td>10</td>
+                        </tr>
+                        <tr>
+                            <td>Investment</td>
+                            <td>0</td>
+                            <td>Upto 10M cash investment</td>
+                            <td>Upto 20M cash investment</td>
+                            <td>Upto 50M cash investment</td>
+                            <td>Upto 100M cash investment</td>
+                        </tr>
+                        <tr>
+                            <td>Automated Payout</td>
+                            <td><i class="fas fa-times cross-red"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                        </tr>
+                        <tr>
+                            <td>Holding Analytics</td>
+                            <td><i class="fas fa-times cross-red"></i></td>
+                            <td>Upto 5 years</td>
+                            <td>Upto 5 years</td>
+                            <td>Upto 5 years</td>
+                            <td>All years</td>
+                        </tr>
+                        <tr>
+                            <td>Manual Payouts Entry</td>
+                            <td><i class="fas fa-times cross-red"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                        </tr>
+                        <tr>
+                            <td>Automated Tax Deduction</td>
+                            <td><i class="fas fa-times cross-red"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                            <td><i class="fas fa-check check-green"></i></td>
+                        </tr>
+                        <tr>
+                            <td>Watchlists</td>
+                            <td>0</td>
+                            <td>3</td>
+                            <td>5</td>
+                            <td>10</td>
+                            <td>10</td>
+                        </tr>
+                        <tr>
+                            <td>Alerts</td>
+                            <td>0</td>
+                            <td>3</td>
+                            <td>5</td>
+                            <td>10</td>
+                            <td>Unlimited</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex justify-between mt-4 px-2">
+                <button class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:border-gray-400 transition">
+                    <i class="fas fa-chevron-left text-xs"></i>
+                </button>
+                <button class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:border-gray-400 transition">
+                    <i class="fas fa-chevron-right text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-dark text-white pt-12 pb-6">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 sarmaaya-logo rounded flex items-center justify-center">
+                            <div class="w-4 h-4 bg-white transform rotate-45 rounded-sm"></div>
+                        </div>
+                        <span class="text-lg font-bold">sarmaaya.pk</span>
+                    </div>
+                    <div class="flex gap-3 mb-4">
+                        <a href="#" class="w-8 h-8 rounded bg-blue-600 flex items-center justify-center hover:bg-blue-700 transition"><i class="fab fa-facebook-f text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded bg-pink-600 flex items-center justify-center hover:bg-pink-700 transition"><i class="fab fa-instagram text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded bg-red-600 flex items-center justify-center hover:bg-red-700 transition"><i class="fab fa-youtube text-sm"></i></a>
+                        <a href="#" class="w-8 h-8 rounded bg-sky-500 flex items-center justify-center hover:bg-sky-600 transition"><i class="fab fa-twitter text-sm"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3 text-sm">Products</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="trainings.html" class="hover:text-white transition">Trainings</a></li>
+                        <li><a href="#" class="hover:text-white transition">Market Overview</a></li>
+                        <li><a href="zar.html" class="hover:text-white transition">Portfolio</a></li>
+                        <li><a href="#" class="hover:text-white transition">Trading View</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3 text-sm">Company</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Careers</a></li>
+                        <li><a href="#" class="hover:text-white transition">Terms & Conditions</a></li>
+                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-3 text-sm">Account</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="login.html" class="hover:text-white transition">Login</a></li>
+                        <li><a href="signup.html" class="hover:text-white transition">Sign Up</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-xs text-gray-500">
+                    &copy; 2026 SARMAAYA.PK
+                </div>
+                <div class="flex gap-3">
+                    <a href="#" class="flex items-center gap-2 bg-white text-gray-800 px-3 py-2 rounded-lg text-xs font-medium hover:bg-gray-100 transition">
+                        <i class="fab fa-apple text-lg"></i>
+                        <div class="leading-tight">
+                            <div class="text-[10px]">Download on the</div>
+                            <div class="font-bold">App Store</div>
+                        </div>
+                    </a>
+                    <a href="#" class="flex items-center gap-2 bg-white text-gray-800 px-3 py-2 rounded-lg text-xs font-medium hover:bg-gray-100 transition">
+                        <i class="fab fa-google-play text-lg"></i>
+                        <div class="leading-tight">
+                            <div class="text-[10px]">Download on the</div>
+                            <div class="font-bold">Google Play</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Message Us Button -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <button class="bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-full shadow-lg flex items-center gap-2 transition hover:scale-105">
+            <i class="fab fa-whatsapp text-lg"></i>
+            <span class="text-sm font-medium">Message Us</span>
+        </button>
+    </div>
+
+    <script>
+        const billingToggle = document.getElementById('billing-toggle');
+        const priceElements = document.querySelectorAll('.price-display');
+        const billingTexts = document.querySelectorAll('.billing-text');
+        const monthlyText = document.getElementById('monthly-text');
+        const yearlyText = document.getElementById('yearly-text');
+        let isYearly = true;
+
+        function updatePrices() {
+            priceElements.forEach(el => {
+                const monthly = parseInt(el.getAttribute('data-monthly'));
+                const yearly = parseInt(el.getAttribute('data-yearly'));
+                
+                if (isYearly) {
+                    el.textContent = yearly === 0 ? '0' : yearly.toLocaleString();
+                } else {
+                    el.textContent = monthly === 0 ? '0' : monthly.toLocaleString();
+                }
+            });
+
+            if (isYearly) {
+                monthlyText.classList.remove('text-white');
+                monthlyText.classList.add('text-white/80');
+                yearlyText.classList.remove('text-white/80');
+                yearlyText.classList.add('text-white');
+                billingToggle.classList.add('active');
+            } else {
+                monthlyText.classList.remove('text-white/80');
+                monthlyText.classList.add('text-white');
+                yearlyText.classList.remove('text-white');
+                yearlyText.classList.add('text-white/80');
+                billingToggle.classList.remove('active');
+            }
+        }
+
+        billingToggle.addEventListener('click', function() {
+            isYearly = !isYearly;
+            updatePrices();
+        });
+
+        updatePrices();
+
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                if (this.textContent.includes('Get Started') || this.textContent.includes('Contact')) {
+                    const ripple = document.createElement('span');
+                    ripple.style.cssText = `
+                        position: absolute;
+                        background: rgba(255,255,255,0.3);
+                        border-radius: 50%;
+                        transform: scale(0);
+                        animation: ripple 0.6s linear;
+                        pointer-events: none;
+                    `;
+                    this.style.position = 'relative';
+                    this.style.overflow = 'hidden';
+                    
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = e.clientX - rect.left - size/2 + 'px';
+                    ripple.style.top = e.clientY - rect.top - size/2 + 'px';
+                    
+                    this.appendChild(ripple);
+                    setTimeout(() => ripple.remove(), 600);
+                }
+            });
+        });
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to { transform: scale(4); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

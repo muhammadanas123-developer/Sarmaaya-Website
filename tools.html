@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zakat Calculator - Sarmaaya</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#00a86b',
+                        'primary-dark': '#008f5a',
+                        secondary: '#1a3a4a',
+                        dark: '#0a1f2e',
+                        'navy': '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom styles */
+        .input-field {
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            border: 1px solid transparent;
+        }
+        
+        .input-field:focus {
+            background: white;
+            border-color: #00a86b;
+            box-shadow: 0 0 0 3px rgba(0, 168, 107, 0.1);
+            outline: none;
+        }
+        
+        .input-field:hover {
+            background: #f1f5f9;
+        }
+        
+        .section-card {
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Result modal animation */
+        .result-modal {
+            animation: modalSlideIn 0.4s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        /* Ticker animation */
+        .ticker-wrap {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        
+        .ticker {
+            display: inline-block;
+            animation: ticker 30s linear infinite;
+        }
+        
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            border-right: 1px solid #e2e8f0;
+        }
+        
+        /* Dropdown custom - FIXED: Added standard appearance property */
+        .custom-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+        }
+        
+        /* Number input spinner hide */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        
+        input[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        
+        /* Label animation */
+        .field-label {
+            transition: all 0.2s ease;
+        }
+        
+        .input-wrapper:focus-within .field-label {
+            color: #00a86b;
+        }
+        
+        /* Result highlight */
+        .result-highlight {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-left: 4px solid #00a86b;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary to-primary-dark rounded-lg flex items-center justify-center">
+                        <svg width="24" height="24" viewBox="0 0 50 50" fill="none">
+                            <path d="M25 8L40 17V34L25 43L10 34V17L25 8Z" fill="white"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold text-secondary">sarmaaya</span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex items-center space-x-6">
+                    <a href="#" class="text-gray-700 hover:text-primary font-medium">Markets</a>
+                    
+                    <!-- Tools Dropdown -->
+                    <div class="relative group">
+                        <button class="flex items-center gap-1 text-primary font-medium py-5">
+                            Tools <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <div class="hidden group-hover:block absolute top-full left-0 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-2 z-50">
+                            <a href="zakat-calculator.html" class="block px-4 py-2 text-sm text-primary bg-gray-50 font-medium">Zakat Calculator</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">CAGR Calculator</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">SIP Calculator</a>
+                        </div>
+                    </div>
+                    
+                    <a href="#" class="text-gray-700 hover:text-primary font-medium">Economy</a>
+                    <a href="#" class="text-gray-700 hover:text-primary font-medium">Trainings</a>
+                    <a href="#" class="text-gray-700 hover:text-primary font-medium">Learn</a>
+                    <a href="#" class="text-gray-700 hover:text-primary font-medium">ZAR</a>
+                    <a href="#" class="text-gray-700 hover:text-primary font-medium">Plans</a>
+                </div>
+                
+                <!-- Search & Auth -->
+                <div class="hidden lg:flex items-center gap-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search" class="pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-primary w-48">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                    <button class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50">Sign Up</button>
+                    <button class="px-4 py-2 bg-secondary text-white rounded-lg text-sm font-medium hover:bg-opacity-90">Login</button>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <button class="lg:hidden text-gray-700" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Stock Ticker -->
+    <div class="bg-white border-b border-gray-200 overflow-hidden">
+        <div class="ticker-wrap py-3">
+            <div class="ticker" id="stockTicker">
+                <!-- Stock items -->
+                <div class="ticker-item">
+                    <span class="font-semibold text-gray-700 mr-2">KSE100</span>
+                    <span class="text-gray-600 mr-2">-2537.16</span>
+                    <span class="text-red-500 text-sm"><i class="fas fa-arrow-down text-xs mr-1"></i>-1.39%</span>
+                </div>
+                <div class="ticker-item">
+                    <span class="font-semibold text-gray-700 mr-2">C</span>
+                    <i class="fas fa-building text-gray-400 mr-2 text-xs"></i>
+                    <span class="text-gray-600 mr-2">362.36</span>
+                    <span class="text-green-500 text-sm"><i class="fas fa-arrow-up text-xs mr-1"></i>+2.21%</span>
+                </div>
+                <div class="ticker-item">
+                    <span class="font-semibold text-gray-700 mr-2">PKGP</span>
+                    <span class="text-gray-600 mr-2">54</span>
+                    <span class="text-red-500 text-sm"><i class="fas fa-arrow-down text-xs mr-1"></i>-3.24%</span>
+                </div>
+                <div class="ticker-item">
+                    <span class="font-semibold text-gray-700 mr-2">PKGS</span>
+                    <i class="fas fa-industry text-gray-400 mr-2 text-xs"></i>
+                    <span class="text-gray-600 mr-2">826.04</span>
+                    <span class="text-green-500 text-sm"><i class="fas fa-arrow-up text-xs mr-1"></i>+1.06%</span>
+                </div>
+                <div class="ticker-item">
+                    <span class="font-semibold text-gray-700 mr-2">POL</span>
+                    <span class="text-gray-600 mr-2">643.27</span>
+                    <span class="text-red-500 text-sm"><i class="fas fa-arrow-down text-xs mr-1"></i>-1.01%</span>
+                </div>
+                <div class="ticker-item">
+                    <span class="font-semibold text-gray-700 mr-2">PPL</span>
+                    <i class="fas fa-oil-can text-gray-400 mr-2 text-xs"></i>
+                    <span class="text-gray-600 mr-2">237.17</span>
+                    <span class="text-red-500 text-sm"><i class="fas fa-arrow-down text-xs mr-1"></i>-4.52%</span>
+                </div>
+                <div class="ticker-item">
+                    <span class="font-semibold text-gray-700 mr-2">PSEL</span>
+                    <i class="fas fa-bolt text-gray-400 mr-2 text-xs"></i>
+                    <span class="text-gray-600 mr-2">962.87</span>
+                    <span class="text-green-500 text-sm"><i class="fas fa-arrow-up text-xs mr-1"></i>+1.6%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Page Title -->
+        <div class="mb-8 section-card">
+            <h1 class="text-3xl font-bold text-gray-800">Zakat Calculator</h1>
+            <p class="text-gray-500 mt-2">Calculate your annual Zakat obligation based on your assets and liabilities</p>
+        </div>
+
+        <!-- Calculator Form -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Cash Section -->
+            <div class="section-card bg-white rounded-xl p-6 shadow-sm border border-gray-100" style="animation-delay: 0.1s;">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
+                    <i class="fas fa-money-bill-wave text-primary"></i>
+                    Cash
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="input-wrapper">
+                        <label class="field-label block text-sm text-gray-600 mb-2">Cash in hand & in bank accounts</label>
+                        <input type="number" id="cashHand" class="input-field w-full px-4 py-3 rounded-lg text-gray-800 font-medium" placeholder="0" oninput="formatNumber(this)">
+                    </div>
+                    
+                    <div class="input-wrapper">
+                        <label class="field-label block text-sm text-gray-600 mb-2">Cash deposited for some future purposes, e.g. Hajj</label>
+                        <input type="number" id="cashHajj" class="input-field w-full px-4 py-3 rounded-lg text-gray-800 font-medium" placeholder="0" oninput="formatNumber(this)">
+                    </div>
+                    
+                    <div class="input-wrapper">
+                        <label class="field-label block text-sm text-gray-600 mb-2">Cash given out in loans</label>
+                        <input type="number" id="cashLoans" class="input-field w-full px-4 py-3 rounded-lg text-gray-800 font-medium" placeholder="0" oninput="formatNumber(this)">
+                    </div>
+                    
+                    <div class="input-wrapper">
+                        <label class="field-label block text-sm text-gray-600 mb-2">Investments, shares, saving certificates, pensions funded by money on one's possession</label>
+                        <input type="number" id="cashInvestments" class="input-field w-full px-4 py-3 rounded-lg text-gray-800 font-medium" placeholder="0" oninput="formatNumber(this)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liabilities Section -->
+            <div class="section-card bg-white rounded-xl p-6 shadow-sm border border-gray-100" style="animation-delay: 0.2s;">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
+                    <i class="fas fa-hand-holding-usd text-red-500"></i>
+                    Liabilities
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="input-wrapper">
+                        <label class="field-label block text-sm text-gray-600 mb-2">Borrowed money, goods bought on credit</label>
+                        <input type="number" id="liabilitiesBorrowed" class="input-field w-full px-4 py-3 rounded-lg text-gray-800 font-medium" placeholder="0" oninput="formatNumber(this)">
+                    </div>
+                    
+                    <div class="input-wrapper">
+                        <label class="field-label block text-sm text-gray-600 mb-2">Wages due to employees</label>
+                        <input type="number" id="liabilitiesWages" class="input-field w-full px-4 py-3 rounded-lg text-gray-800 font-medium" placeholder="0" oninput="formatNumber(this)">
+                    </div>
+                    
+                    <div class="input-wrapper">
+                        <label class="field-label block text-sm text-gray-600 mb-2">Taxes, Rent, utility bills due immediately</label>
+                        <input type="number" id="liabilitiesTaxes" class="input-field w-full px-4 py-3 rounded-lg text-gray-800 font-medium" placeholder="0" oninput="formatNumber(this)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gold and Silver Section -->
+            <div class="section-card bg-white rounded-xl p-6 shadow-sm border border-gray-100" style="animation-delay: 0.3s;">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-semibold text-gray-800 flex items-center gap-2">
+                        <i class="fas fa-coins text-yellow-500"></i>
+                        Gold and Silver
+                    </h2>
+                    <select id="weightUnit" class="custom-select px-3 py-1.5 bg-gray-100 rounded-lg text-sm text-gray-600 border-none focus:ring-2 focus:ring-primary cursor-pointer">
+                        <option value="tola">Tola</option>
+                        <option value="gram">Gram</option>
+                        <option value="ounce">Ounce</option>
+                    </select>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="input-wrapper">
+                            <label class="field-label block text-sm text-gray-600 mb-2">Weight of gold</label>
+                            <input type="number" id="goldWeight" class="input-field w-full px-4 py-3 rounded-lg text-gray-800 font-medium" placeholder="0" oninput="calculateGoldValue()">
+                        </div>
+                        <div class="input-wrapper">
+                            <label class="field-label block text-sm text-gray-600 mb-2">Amount in RS</label>
+                            <input type="number" id="goldAmount" class="input-field w-full px-4 py-3 rounded-lg text-gray-800 font-medium bg-gray-100" placeholder="0" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="input-wrapper">
+                            <label class="field-label block text-sm text-gray-600 mb-2">Weight of silver</label>
+                            <input type="number" id="silverWeight" class="input-field w-full px-4 py-3 rounded-lg text-gray-800 font-medium" placeholder="0" oninput="calculateSilverValue()">
+                        </div>
+                        <div class="input-wrapper">
+                            <label class="field-label block text-sm text-gray-600 mb-2">Amount in RS</label>
+                            <input type="number" id="silverAmount" class="input-field w-full px-4 py-3 rounded-lg text-gray-800 font-medium bg-gray-100" placeholder="0" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trade Goods Section -->
+            <div class="section-card bg-white rounded-xl p-6 shadow-sm border border-gray-100" style="animation-delay: 0.4s;">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
+                    <i class="fas fa-boxes text-blue-500"></i>
+                    Trade Goods
+                </h2>
+                
+                <div class="input-wrapper">
+                    <label class="field-label block text-sm text-gray-600 mb-2">Value of stock</label>
+                    <input type="number" id="tradeGoods" class="input-field w-full px-4 py-3 rounded-lg text-gray-800 font-medium" placeholder="0" oninput="formatNumber(this)">
+                </div>
+            </div>
+        </div>
+
+        <!-- Calculate Button -->
+        <div class="mt-8 section-card" style="animation-delay: 0.5s;">
+            <button onclick="calculateZakat()" class="calculate-btn w-full md:w-auto px-12 py-4 rounded-lg text-white font-semibold text-lg shadow-lg">
+                Calculate
+            </button>
+        </div>
+
+        <!-- Information Text -->
+        <div class="mt-8 p-6 bg-gray-50 rounded-xl border border-gray-200 section-card" style="animation-delay: 0.6s;">
+            <p class="text-sm text-gray-600 leading-relaxed mb-3">
+                <span class="font-semibold text-gray-800">Nisab</span> is the minimum amount of net capital that a Muslim must possess in order to be eligible to pay Zakat, which is prescribed as the equivalent of <span class="font-semibold text-primary">87.48 grams (7.5 tola)</span> of gold and <span class="font-semibold text-primary">612.36 grams (52.5 tola)</span> of silver, respectively.
+            </p>
+            <p class="text-sm text-gray-600 leading-relaxed">
+                Zakat is due only if the wealth equal to or above the Nisab has been owned for a full Islamic lunar year (haw).
+            </p>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="resultModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="result-modal bg-white rounded-2xl max-w-md w-full p-8 relative shadow-2xl">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors">
+                <i class="fas fa-times text-lg"></i>
+            </button>
+            
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-calculator text-2xl text-primary"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">Zakat Calculation</h2>
+                <p class="text-gray-500 text-sm mt-1">Based on your assets and liabilities</p>
+            </div>
+            
+            <div class="space-y-4 mb-6">
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-gray-600">Total Assets</span>
+                    <span class="font-semibold text-gray-800" id="totalAssets">RS 0</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-gray-600">Total Liabilities</span>
+                    <span class="font-semibold text-red-600" id="totalLiabilities">RS 0</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span class="text-gray-600">Net Wealth</span>
+                    <span class="font-semibold text-gray-800" id="netWealth">RS 0</span>
+                </div>
+                <div class="flex justify-between items-center py-2">
+                    <span class="text-gray-600">Nisab Threshold</span>
+                    <span class="font-semibold text-gray-800">RS <span id="nisabValue">1,500,000</span></span>
+                </div>
+            </div>
+            
+            <div id="zakatResult" class="result-highlight rounded-xl p-6 text-center">
+                <p class="text-sm text-gray-600 mb-2">Your Zakat Payable (2.5%)</p>
+                <p class="text-4xl font-bold text-primary mb-2" id="zakatAmount">RS 0</p>
+                <p class="text-xs text-gray-500" id="zakatStatus">You are eligible to pay Zakat</p>
+            </div>
+            
+            <div id="notEligible" class="hidden bg-red-50 rounded-xl p-6 text-center border-l-4 border-red-500">
+                <i class="fas fa-info-circle text-red-500 text-3xl mb-2"></i>
+                <p class="text-gray-700 font-medium">You are not eligible to pay Zakat</p>
+                <p class="text-sm text-gray-500 mt-1">Your net wealth is below the Nisab threshold</p>
+            </div>
+            
+            <button onclick="closeModal()" class="w-full mt-6 py-3 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- WhatsApp Button -->
+    <a href="https://wa.me/your-number" target="_blank" 
+       class="fixed bottom-6 right-6 bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-2 transition-all hover:scale-105 z-40">
+        <i class="fab fa-whatsapp text-xl"></i>
+        <span class="font-medium">Message Us</span>
+    </a>
+
+    <script>
+        // Gold and Silver rates (per tola in PKR) - These should be updated dynamically
+        const rates = {
+            goldPerTola: 215000,  // Approximate rate
+            silverPerTola: 2600,   // Approximate rate
+            nisabGold: 87.48,      // grams
+            nisabSilver: 612.36    // grams
+        };
+
+        // Conversion factors
+        const conversions = {
+            tola: 1,
+            gram: 0.0857,  // 1 gram = 0.0857 tola
+            ounce: 2.667   // 1 ounce = 2.667 tola
+        };
+
+        // Format number with commas
+        function formatNumber(input) {
+            let value = input.value.replace(/,/g, '');
+            if (value) {
+                input.value = parseFloat(value).toLocaleString('en-US');
+            }
+        }
+
+        // Parse number from formatted string
+        function parseNumber(str) {
+            return parseFloat(str.replace(/,/g, '')) || 0;
+        }
+
+        // Calculate Gold Value
+        function calculateGoldValue() {
+            const weight = parseFloat(document.getElementById('goldWeight').value) || 0;
+            const unit = document.getElementById('weightUnit').value;
+            const tolaWeight = weight * conversions[unit];
+            const amount = tolaWeight * rates.goldPerTola;
+            document.getElementById('goldAmount').value = Math.round(amount).toLocaleString('en-US');
+        }
+
+        // Calculate Silver Value
+        function calculateSilverValue() {
+            const weight = parseFloat(document.getElementById('silverWeight').value) || 0;
+            const unit = document.getElementById('weightUnit').value;
+            const tolaWeight = weight * conversions[unit];
+            const amount = tolaWeight * rates.silverPerTola;
+            document.getElementById('silverAmount').value = Math.round(amount).toLocaleString('en-US');
+        }
+
+        // Update calculations when unit changes
+        document.getElementById('weightUnit').addEventListener('change', function() {
+            calculateGoldValue();
+            calculateSilverValue();
+        });
+
+        // Calculate Zakat
+        function calculateZakat() {
+            // Get all cash values
+            const cashHand = parseNumber(document.getElementById('cashHand').value);
+            const cashHajj = parseNumber(document.getElementById('cashHajj').value);
+            const cashLoans = parseNumber(document.getElementById('cashLoans').value);
+            const cashInvestments = parseNumber(document.getElementById('cashInvestments').value);
+            
+            // Get liabilities
+            const liabilitiesBorrowed = parseNumber(document.getElementById('liabilitiesBorrowed').value);
+            const liabilitiesWages = parseNumber(document.getElementById('liabilitiesWages').value);
+            const liabilitiesTaxes = parseNumber(document.getElementById('liabilitiesTaxes').value);
+            
+            // Get gold/silver values
+            const goldAmount = parseNumber(document.getElementById('goldAmount').value);
+            const silverAmount = parseNumber(document.getElementById('silverAmount').value);
+            
+            // Get trade goods
+            const tradeGoods = parseNumber(document.getElementById('tradeGoods').value);
+            
+            // Calculate totals
+            const totalAssets = cashHand + cashHajj + cashLoans + cashInvestments + goldAmount + silverAmount + tradeGoods;
+            const totalLiabilities = liabilitiesBorrowed + liabilitiesWages + liabilitiesTaxes;
+            const netWealth = totalAssets - totalLiabilities;
+            
+            // Calculate Nisab (using gold rate for 7.5 tola)
+            const nisabThreshold = 7.5 * rates.goldPerTola;
+            
+            // Calculate Zakat (2.5% of net wealth if above Nisab)
+            let zakatAmount = 0;
+            let isEligible = netWealth >= nisabThreshold;
+            
+            if (isEligible) {
+                zakatAmount = netWealth * 0.025;
+            }
+            
+            // Update modal
+            document.getElementById('totalAssets').textContent = 'RS ' + totalAssets.toLocaleString('en-US');
+            document.getElementById('totalLiabilities').textContent = 'RS ' + totalLiabilities.toLocaleString('en-US');
+            document.getElementById('netWealth').textContent = 'RS ' + netWealth.toLocaleString('en-US');
+            document.getElementById('nisabValue').textContent = nisabThreshold.toLocaleString('en-US');
+            
+            if (isEligible) {
+                document.getElementById('zakatResult').classList.remove('hidden');
+                document.getElementById('notEligible').classList.add('hidden');
+                document.getElementById('zakatAmount').textContent = 'RS ' + Math.round(zakatAmount).toLocaleString('en-US');
+            } else {
+                document.getElementById('zakatResult').classList.add('hidden');
+                document.getElementById('notEligible').classList.remove('hidden');
+            }
+            
+            // Show modal
+            document.getElementById('resultModal').classList.remove('hidden');
+            document.getElementById('resultModal').classList.add('flex');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('resultModal').classList.add('hidden');
+            document.getElementById('resultModal').classList.remove('flex');
+        }
+
+        // Close modal on outside click
+        document.getElementById('resultModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            // Implement mobile menu logic
+            alert('Mobile menu clicked');
+        }
+
+        // Auto-save to localStorage
+        function saveToLocalStorage() {
+            const inputs = document.querySelectorAll('input[type="number"]');
+            const data = {};
+            inputs.forEach(input => {
+                data[input.id] = input.value;
+            });
+            localStorage.setItem('zakatCalculatorData', JSON.stringify(data));
+        }
+
+        // Load from localStorage
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('zakatCalculatorData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                Object.keys(data).forEach(key => {
+                    const input = document.getElementById(key);
+                    if (input) input.value = data[key];
+                });
+                // Recalculate gold/silver
+                calculateGoldValue();
+                calculateSilverValue();
+            }
+        }
+
+        // Add input listeners for auto-save
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('change', saveToLocalStorage);
+        });
+
+        // Load saved data on page load
+        window.addEventListener('load', loadFromLocalStorage);
+    </script>
+
+</body>
+</html>

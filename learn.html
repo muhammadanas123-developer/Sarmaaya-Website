@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Learn - Latest Articles | Sarmaaya</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+
+        .article-card {
+            transition: all 0.3s ease;
+        }
+
+        .article-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .article-image {
+            transition: transform 0.3s ease;
+        }
+
+        .article-card:hover .article-image {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+<!-- ================= HEADER ================= -->
+<header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="container mx-auto px-4 h-16 flex items-center justify-between">
+        <a href="index.html" class="text-xl font-bold text-green-600">
+            Sarmaaya
+        </a>
+
+        <nav class="hidden md:flex gap-6 text-sm font-medium">
+            <a href="index.html" class="hover:text-green-600">Home</a>
+            <a href="plans.html" class="hover:text-green-600">Plans</a>
+            <a href="login.html" class="hover:text-green-600">Login</a>
+        </nav>
+    </div>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main class="py-10">
+    <div class="container mx-auto px-4">
+
+        <h1 class="text-3xl font-bold text-gray-800 mb-8">
+            Latest Articles
+        </h1>
+
+        <!-- Dynamic Articles -->
+        <div id="articlesContainer"
+             class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        </div>
+
+    </div>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="bg-gray-900 text-gray-400 py-6 mt-10">
+    <div class="container mx-auto px-4 text-center text-sm">
+        © 2026 SARMAAYA.PK — All Rights Reserved
+    </div>
+</footer>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+const articles = [
+{
+    category: "Analysis",
+    title: "Net Profit Margin: Definition, Formula and Example",
+    description: "Net profit margin is a key profitability metric that shows how much profit a company makes from revenue.",
+    date: "March 15, 2024",
+    readTime: "5 min read",
+    image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600"
+},
+{
+    category: "Analysis",
+    title: "Return on Equity (ROE): Definition and Formula",
+    description: "ROE measures how effectively a company uses shareholders' equity.",
+    date: "March 14, 2024",
+    readTime: "6 min read",
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600"
+},
+{
+    category: "Valuation",
+    title: "Price-to-Earnings Ratio Explained",
+    description: "The P/E ratio is one of the most widely used metrics for valuing a company's stock.",
+    date: "March 9, 2024",
+    readTime: "6 min read",
+    image: null
+},
+{
+    category: "Investment",
+    title: "Stock Market Investment 101",
+    description: "Learn the fundamentals of stock market investing and portfolio building.",
+    date: "March 8, 2024",
+    readTime: "10 min read",
+    image: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=600"
+},
+{
+    category: "Income",
+    title: "Dividends: Types, Yield and Payouts",
+    description: "Understand how dividends work and how they generate passive income.",
+    date: "March 5, 2024",
+    readTime: "7 min read",
+    image: null
+},
+{
+    category: "Strategy",
+    title: "Long-Term Investing Strategies",
+    description: "Learn why long-term investing is considered the most reliable wealth-building strategy.",
+    date: "March 3, 2024",
+    readTime: "8 min read",
+    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600"
+}
+];
+
+const container = document.getElementById("articlesContainer");
+
+articles.forEach(article => {
+
+    const card = document.createElement("div");
+    card.className = "article-card bg-white rounded-lg overflow-hidden";
+
+    card.innerHTML = `
+        <div class="overflow-hidden h-44 ${article.image ? "" : "bg-green-600 flex items-center justify-center"}">
+            ${
+                article.image
+                ? `<img src="${article.image}" class="article-image w-full h-full object-cover">`
+                : `<div class="text-white text-center text-lg font-bold">
+                        ${article.category}
+                   </div>`
+            }
+        </div>
+
+        <div class="p-4">
+            <span class="text-green-600 text-xs font-semibold uppercase">
+                ${article.category}
+            </span>
+
+            <h3 class="text-lg font-bold mt-2 mb-2 text-gray-800">
+                ${article.title}
+            </h3>
+
+            <p class="text-sm text-gray-500 mb-3">
+                ${article.description}
+            </p>
+
+            <div class="flex justify-between text-xs text-gray-400">
+                <span>${article.date}</span>
+                <span>${article.readTime}</span>
+            </div>
+        </div>
+    `;
+
+    container.appendChild(card);
+});
+</script>
+
+</body>
+</html>

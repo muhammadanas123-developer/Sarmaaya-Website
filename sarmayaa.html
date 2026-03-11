@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sarmaaya - Financial Research & Portfolio Tracking Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#00a86b',
+                        'primary-dark': '#008f5a',
+                        secondary: '#1a3a4a',
+                        accent: '#ffc107',
+                        danger: '#dc3545',
+                        success: '#28a745',
+                        bg: '#f8f9fa',
+                        dark: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        @keyframes ticker-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .ticker-wrapper {
+            overflow: hidden;
+            width: 100%;
+        }
+        
+        .ticker-content {
+            display: flex;
+            animation: ticker-scroll 30s linear infinite;
+            width: fit-content;
+        }
+        
+        .ticker-content:hover {
+            animation-play-state: paused;
+        }
+        
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 16px;
+            border-right: 1px solid #e5e7eb;
+            white-space: nowrap;
+        }
+        
+        .kse-item {
+            border-right: 2px solid #dc3545;
+            padding-right: 16px;
+            margin-right: 8px;
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #0f4c3a 0%, #0a2e24 100%);
+        }
+        
+        .tab-active {
+            background: #1a3a4a;
+            color: white;
+        }
+        
+        .tab-inactive {
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+        
+        .tool-card, .stock-card, .rate-card, .index-card {
+            transition: all 0.2s ease;
+        }
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .stock-card:hover {
+            background: #f0f4f8;
+        }
+        .rate-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .index-card:hover {
+            background: #f0f4f8;
+        }
+        
+        .review-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            min-width: 280px;
+        }
+        
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-bg text-gray-800 font-sans antialiased" x-data="{ 
+    mobileMenuOpen: false,
+    stockTab: 'active',
+    mfTab: 'gainers',
+    logoClick() {
+        window.location.reload();
+    }
+}">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 h-16 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="index.html" @click.prevent="logoClick()" class="flex items-center gap-2 cursor-pointer">
+                <div class="w-8 h-8 bg-primary rounded flex items-center justify-center">
+                    <div class="w-4 h-4 bg-white transform rotate-45 rounded-sm"></div>
+                </div>
+                <span class="text-xl font-bold text-secondary">Sarmaaya</span>
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-gray-700">
+                <a href="#" class="hover:text-primary flex items-center gap-1">Markets <i class="fas fa-chevron-down text-xs"></i></a>
+                <div class="relative group">
+                    <button class="hover:text-primary flex items-center gap-1">Tools <i class="fas fa-chevron-down text-xs"></i></button>
+                    <div class="hidden group-hover:block absolute top-full left-0 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-2 z-50">
+                        <a href="zakat-calculator.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary">Zakat Calculator</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary">CAGR Calculator</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary">SIP Calculator</a>
+                    </div>
+                </div>
+                <a href="#" class="hover:text-primary">Economy</a>
+                <a href="trainings.html" class="hover:text-primary">Trainings</a>
+                <a href="learn.html" class="hover:text-primary">Learn</a>
+                <a href="zar.html" class="hover:text-primary">ZAR</a>
+                <a href="plans.html" class="hover:text-primary">Plans</a>
+            </nav>
+
+            <!-- Actions -->
+            <div class="hidden md:flex items-center gap-3">
+                <div class="flex items-center gap-2 text-gray-400">
+                    <i class="fas fa-search text-sm"></i>
+                    <span class="text-sm">Search</span>
+                </div>
+                <a href="signup.html" class="px-4 py-2 text-sm font-medium text-secondary border border-secondary rounded-lg hover:bg-secondary hover:text-white transition">Sign Up</a>
+                <a href="login.html" class="px-4 py-2 text-sm font-medium bg-secondary text-white rounded-lg hover:bg-opacity-90 transition">Login</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button @click="mobileMenuOpen = !mobileMenuOpen" class="lg:hidden text-xl text-secondary">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div x-show="mobileMenuOpen" x-transition class="lg:hidden bg-white border-t border-gray-100 px-4 py-4 space-y-3 shadow-lg">
+            <a href="#" class="block py-2 border-b border-gray-50">Markets</a>
+            <a href="zakat-calculator.html" class="block py-2 border-b border-gray-50">Tools</a>
+            <a href="#" class="block py-2 border-b border-gray-50">Economy</a>
+            <a href="trainings.html" class="block py-2 border-b border-gray-50">Trainings</a>
+            <a href="learn.html" class="block py-2 border-b border-gray-50">Learn</a>
+            <a href="zar.html" class="block py-2 border-b border-gray-50">ZAR</a>
+            <a href="plans.html" class="block py-2 border-b border-gray-50">Plans</a>
+            <div class="flex gap-2 pt-3">
+                <a href="signup.html" class="flex-1 py-2 border border-secondary rounded text-secondary text-center">Sign Up</a>
+                <a href="login.html" class="flex-1 py-2 bg-secondary text-white rounded text-center">Login</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stock Ticker -->
+    <div class="bg-white border-b border-gray-200 py-2">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center">
+                <div class="flex items-center gap-2 shrink-0 kse-item mr-4">
+                    <span class="font-bold text-secondary text-sm flex items-center gap-1 cursor-pointer">
+                        KSE100 <i class="fas fa-chevron-down text-xs"></i>
+                    </span>
+                    <span class="text-danger font-semibold text-sm">-3702.50</span>
+                    <span class="text-danger text-xs font-medium flex items-center gap-1">
+                        <i class="fas fa-arrow-down text-xs"></i> -1.97%
+                    </span>
+                </div>
+                
+                <div class="ticker-wrapper flex-1">
+                    <div class="ticker-content">
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">AIRLINK</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">183.27</span>
+                            <span class="text-success text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-up text-xs"></i> +1.04%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">AKBL</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">118.52</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -1.76%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">APL</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">602.88</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -2.43%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">ATLH</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">1900.16</span>
+                            <span class="text-success text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-up text-xs"></i> +0.32%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">ATRL</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">347.41</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -3.55%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">BAFL</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">52.15</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -1.23%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">BOP</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">18.45</span>
+                            <span class="text-success text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-up text-xs"></i> +0.82%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">AIRLINK</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">183.27</span>
+                            <span class="text-success text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-up text-xs"></i> +1.04%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">AKBL</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">118.52</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -1.76%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">APL</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">602.88</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -2.43%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">ATLH</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">1900.16</span>
+                            <span class="text-success text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-up text-xs"></i> +0.32%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">ATRL</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">347.41</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -3.55%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">BAFL</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">52.15</span>
+                            <span class="text-danger text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-down text-xs"></i> -1.23%
+                            </span>
+                        </div>
+                        
+                        <div class="ticker-item">
+                            <span class="font-bold text-secondary text-sm">BOP</span>
+                            <span class="text-gray-500 text-xs"><i class="fas fa-building"></i></span>
+                            <span class="text-gray-700 text-sm">18.45</span>
+                            <span class="text-success text-xs flex items-center gap-1">
+                                <i class="fas fa-arrow-up text-xs"></i> +0.82%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Market Overview Bar -->
+    <div class="bg-white border-b border-gray-200 py-3">
+        <div class="container mx-auto px-4">
+            <div class="flex gap-4 overflow-x-auto hide-scrollbar">
+                <div class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg min-w-fit">
+                    <span class="text-xs font-bold text-secondary">KSE100</span>
+                    <span class="text-sm font-semibold">184,129.58</span>
+                    <span class="text-xs text-danger">-3702.50 (-1.97%)</span>
+                </div>
+                <div class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg min-w-fit">
+                    <span class="text-xs font-bold text-secondary">KSE30</span>
+                    <span class="text-sm font-semibold">56,278.51</span>
+                    <span class="text-xs text-danger">-1261.46 (-2.19%)</span>
+                </div>
+                <div class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg min-w-fit">
+                    <span class="text-xs font-bold text-secondary">KMI30</span>
+                    <span class="text-sm font-semibold">259,907.88</span>
+                    <span class="text-xs text-danger">-5380.16 (-2.03%)</span>
+                </div>
+                <div class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg min-w-fit">
+                    <span class="text-xs font-bold text-secondary">ALLSHR</span>
+                    <span class="text-sm font-semibold">110,763.73</span>
+                    <span class="text-xs text-danger">-2087.96 (-1.85%)</span>
+                </div>
+                <div class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg min-w-fit">
+                    <span class="text-xs font-bold text-secondary">KMIALLSHR</span>
+                    <span class="text-sm font-semibold">71,198.64</span>
+                    <span class="text-xs text-danger">-1247.03 (-1.72%)</span>
+                </div>
+                <div class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg min-w-fit">
+                    <span class="text-xs font-bold text-secondary">BKT</span>
+                    <span class="text-sm font-semibold">53,693.68</span>
+                    <span class="text-xs text-danger">-1425.61 (-2.59%)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="py-6 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="grid md:grid-cols-2 gap-0">
+                    <div class="relative hero-gradient p-8 flex items-center justify-center min-h-[400px]">
+                        <div class="absolute top-4 left-4 text-white/80 text-sm">
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                        <div class="text-center text-white">
+                            <div class="mb-4">
+                                <span class="bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm">1200 + Students Worldwide</span>
+                            </div>
+                            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop" alt="Trainer" class="w-48 h-48 rounded-full object-cover mx-auto mb-4 border-4 border-white/20">
+                            <div class="text-left absolute bottom-8 left-8">
+                                <p class="text-sm text-white/70">Trainer</p>
+                                <p class="font-semibold">Ammar Yaseen</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-8 md:p-12 flex flex-col justify-center">
+                        <h1 class="text-3xl md:text-4xl font-bold text-secondary mb-4">FOREX FUNDAMENTALS</h1>
+                        <p class="text-gray-600 mb-6">The most complicated market made easy! Understand the concepts of forex trading with our comprehensive course.</p>
+                        
+                        <div class="grid grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <p class="text-xs text-gray-500 mb-1">Registration Date</p>
+                                <p class="text-sm font-medium text-secondary">Starting from 7th Jan, 2026 - 10th March, 2026</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-500 mb-1">Next Batch Start</p>
+                                <p class="text-sm font-medium text-secondary">25th March, 2026</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <p class="text-sm font-semibold text-secondary mb-3">Enroll Now - Limited Seats</p>
+                            <a href="signup.html" class="inline-block bg-secondary hover:bg-secondary/90 text-white font-bold py-3 px-8 rounded-lg transition shadow-lg">
+                                REGISTER NOW FOR 600 USD
+                            </a>
+                        </div>
+                        
+                        <div class="flex items-start gap-2 text-sm text-gray-600">
+                            <i class="fas fa-gift text-primary mt-1"></i>
+                            <div>
+                                <p>3 Month Discord Pro worth 180 USD</p>
+                                <p>6 Month Forex DS worth 300 USD</p>
+                                <p>Money Mindset Worth 99 USD!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="py-8 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="flex gap-4 overflow-x-auto hide-scrollbar pb-4">
+                <div class="review-card flex-shrink-0">
+                    <div class="flex items-center gap-1 mb-2">
+                        <div class="flex text-primary text-xs">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-xs text-gray-500">Verified</span>
+                    </div>
+                    <h4 class="font-semibold text-sm text-secondary mb-2">Forex Fundamentals course ...</h4>
+                    <p class="text-xs text-gray-600 mb-3 line-clamp-3">I had just recently graduated from Sarmaaya Financials for one of th...</p>
+                    <p class="text-xs text-gray-400">Hadia Akbar, 10 hours ago</p>
+                </div>
+
+                <div class="review-card flex-shrink-0">
+                    <div class="flex items-center gap-1 mb-2">
+                        <div class="flex text-primary text-xs">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-xs text-gray-500">Verified</span>
+                    </div>
+                    <h4 class="font-semibold text-sm text-secondary mb-2">Forex Fundamentals Course ...</h4>
+                    <p class="text-xs text-gray-600 mb-3 line-clamp-3">This was my first course with Sarmaaya, and it turned out to be...</p>
+                    <p class="text-xs text-gray-400">Hassan Asif, 2 days ago</p>
+                </div>
+
+                <div class="review-card flex-shrink-0">
+                    <div class="flex items-center gap-1 mb-2">
+                        <div class="flex text-primary text-xs">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-xs text-gray-500">Verified</span>
+                    </div>
+                    <h4 class="font-semibold text-sm text-secondary mb-2">My second course with Sarm...</h4>
+                    <p class="text-xs text-gray-600 mb-3 line-clamp-3">Completed my second course, Forex Fundamentals, with...</p>
+                    <p class="text-xs text-gray-400">Abdul Qadeer, 2 days ago</p>
+                </div>
+
+                <div class="review-card flex-shrink-0">
+                    <div class="flex items-center gap-1 mb-2">
+                        <div class="flex text-primary text-xs">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <h4 class="font-semibold text-sm text-secondary mb-2">A game changer forex funda...</h4>
+                    <p class="text-xs text-gray-600 mb-3 line-clamp-3">I took Forex Fundamentals course of Sarmaaya Financials Pakistan. ...</p>
+                    <p class="text-xs text-gray-400">Tahir Osama, 2 days ago</p>
+                </div>
+
+                <div class="review-card flex-shrink-0">
+                    <div class="flex items-center gap-1 mb-2">
+                        <div class="flex text-primary text-xs">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <h4 class="font-semibold text-sm text-secondary mb-2">FOREX FUNDAMENTAL 8 - B...</h4>
+                    <p class="text-xs text-gray-600 mb-3 line-clamp-3">This is my 3rd course with Sarmaaya, this time it was Forex...</p>
+                    <p class="text-xs text-gray-400">Zubair Bhatti, 2 days ago</p>
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <p class="text-xs text-gray-500">Rated 4.7 / 5 based on 2,383 reviews. Showing our 5 star reviews.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Tools Section -->
+    <section class="py-8 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-lg font-bold text-secondary mb-6">Popular Tools</h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <a href="#" class="tool-card bg-gray-50 rounded-xl p-6 text-center border border-gray-100">
+                    <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-calculator text-primary text-xl"></i>
+                    </div>
+                    <span class="text-sm font-medium text-secondary">ROI Calculator</span>
+                </a>
+
+                <a href="#" class="tool-card bg-gray-50 rounded-xl p-6 text-center border border-gray-100">
+                    <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-chart-line text-primary text-xl"></i>
+                    </div>
+                    <span class="text-sm font-medium text-secondary">CAGR</span>
+                </a>
+
+                <a href="#" class="tool-card bg-gray-50 rounded-xl p-6 text-center border border-gray-100">
+                    <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-minus-circle text-primary text-xl"></i>
+                    </div>
+                    <span class="text-sm font-medium text-secondary">Deduction</span>
+                </a>
+
+                <a href="#" class="tool-card bg-gray-50 rounded-xl p-6 text-center border border-gray-100">
+                    <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-piggy-bank text-primary text-xl"></i>
+                    </div>
+                    <span class="text-sm font-medium text-secondary">SIP</span>
+                </a>
+
+                <a href="#" class="tool-card bg-gray-50 rounded-xl p-6 text-center border border-gray-100">
+                    <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-times text-primary text-xl"></i>
+                    </div>
+                    <span class="text-sm font-medium text-secondary">X-Rate</span>
+                </a>
+
+                <a href="#" class="tool-card bg-gray-50 rounded-xl p-6 text-center border border-gray-100">
+                    <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-coins text-primary text-xl"></i>
+                    </div>
+                    <span class="text-sm font-medium text-secondary">Compounding Calculator</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stocks, Mutual Funds, Upcoming Payouts Section -->
+    <section class="py-6 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Stocks Section -->
+                <div class="bg-white rounded-xl shadow-sm">
+                    <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                        <h3 class="font-bold text-secondary">Stocks</h3>
+                        <div class="flex gap-1">
+                            <button @click="stockTab = 'active'" :class="stockTab === 'active' ? 'tab-active' : 'tab-inactive'" class="px-3 py-1 text-xs rounded-full transition">Active</button>
+                            <button @click="stockTab = 'gainers'" :class="stockTab === 'gainers' ? 'tab-active' : 'tab-inactive'" class="px-3 py-1 text-xs rounded-full transition">Gainers</button>
+                            <button @click="stockTab = 'losers'" :class="stockTab === 'losers' ? 'tab-active' : 'tab-inactive'" class="px-3 py-1 text-xs rounded-full transition">Losers</button>
+                        </div>
+                    </div>
+                    
+                    <div class="divide-y divide-gray-100">
+                        <div class="stock-card p-4 flex items-center justify-between cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-bolt text-orange-500"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1">
+                                        <span class="font-bold text-sm text-secondary">KEL</span>
+                                        <i class="fas fa-building text-xs text-gray-400"></i>
+                                    </div>
+                                    <p class="text-xs text-gray-500">K-Electric Limited</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-secondary">PKR 4.94</p>
+                                <div class="flex items-center gap-1 justify-end">
+                                    <span class="text-xs text-gray-500">Vol: 815,882</span>
+                                    <span class="text-xs text-success">▲ 0.63 (3.60%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stock-card p-4 flex items-center justify-between cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-university text-green-600"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1">
+                                        <span class="font-bold text-sm text-secondary">NBP</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500">National Bank of Pakistan</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-secondary">PKR 203.48</p>
+                                <div class="flex items-center gap-1 justify-end">
+                                    <span class="text-xs text-gray-500">Vol: 33,145,727</span>
+                                    <span class="text-xs text-danger">▼ -22.94 (-8.01%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stock-card p-4 flex items-center justify-between cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-landmark text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1">
+                                        <span class="font-bold text-sm text-secondary">BOP</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500">The Bank of Punjab</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-secondary">PKR 40.09</p>
+                                <div class="flex items-center gap-1 justify-end">
+                                    <span class="text-xs text-gray-500">Vol: 47,850,088</span>
+                                    <span class="text-xs text-success">▲ 0.61 (1.85%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stock-card p-4 flex items-center justify-between cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-plane text-indigo-600"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1">
+                                        <span class="font-bold text-sm text-secondary">PIBTL</span>
+                                        <i class="fas fa-building text-xs text-gray-400"></i>
+                                    </div>
+                                    <p class="text-xs text-gray-500">Pakistan International Bulk...</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-secondary">PKR 18.38</p>
+                                <div class="flex items-center gap-1 justify-end">
+                                    <span class="text-xs text-gray-500">Vol: 20,245,432</span>
+                                    <span class="text-xs text-danger">▼ -1.32 (-6.30%)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 text-center">
+                        <a href="#" class="text-xs text-primary font-medium hover:underline">View All</a>
+                    </div>
+                </div>
+
+                <!-- Mutual Funds Section -->
+                <div class="bg-white rounded-xl shadow-sm">
+                    <div class="p-4 border-b border-gray-100 flex items-center justify-between">
+                        <h3 class="font-bold text-secondary">Mutual Funds</h3>
+                        <div class="flex gap-1">
+                            <button @click="mfTab = 'gainers'" :class="mfTab === 'gainers' ? 'tab-active' : 'tab-inactive'" class="px-3 py-1 text-xs rounded-full transition">Gainers</button>
+                            <button @click="mfTab = 'losers'" :class="mfTab === 'losers' ? 'tab-active' : 'tab-inactive'" class="px-3 py-1 text-xs rounded-full transition">Losers</button>
+                        </div>
+                    </div>
+                    
+                    <div class="divide-y divide-gray-100">
+                        <div class="stock-card p-4 flex items-center justify-between cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-xs font-bold text-gray-600">A</div>
+                                <div>
+                                    <div class="flex items-center gap-1">
+                                        <span class="font-bold text-sm text-secondary">AAIAIF</span>
+                                        <i class="fas fa-building text-xs text-gray-400"></i>
+                                    </div>
+                                    <p class="text-xs text-gray-500">Al Ameen Islamic Energy F...</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-secondary">PKR 382.52</p>
+                                <div class="flex items-center gap-1 justify-end">
+                                    <span class="text-xs text-gray-500">AUM: 5,087,040</span>
+                                    <span class="text-xs text-success">▲ 276.27 (0.07%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stock-card p-4 flex items-center justify-between cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-xs font-bold text-gray-600">M</div>
+                                <div>
+                                    <div class="flex items-center gap-1">
+                                        <span class="font-bold text-sm text-secondary">MTPFC</span>
+                                        <i class="fas fa-building text-xs text-gray-400"></i>
+                                    </div>
+                                    <p class="text-xs text-gray-500">Mezan Tahaffuz Pension F...</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-secondary">PKR 626.17</p>
+                                <div class="flex items-center gap-1 justify-end">
+                                    <span class="text-xs text-gray-500">AUM: 1,741,000</span>
+                                    <span class="text-xs text-danger">▼ -24.54 (-4.24%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stock-card p-4 flex items-center justify-between cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-xs font-bold text-gray-600">U</div>
+                                <div>
+                                    <div class="flex items-center gap-1">
+                                        <span class="font-bold text-sm text-secondary">URSF-C</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500">UBL Retirement Saving Fun...</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-secondary">PKR 453.36</p>
+                                <div class="flex items-center gap-1 justify-end">
+                                    <span class="text-xs text-gray-500">AUM: 88,785</span>
+                                    <span class="text-xs text-success">▲ 20.79 (0.03%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stock-card p-4 flex items-center justify-between cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-xs font-bold text-gray-600">M</div>
+                                <div>
+                                    <div class="flex items-center gap-1">
+                                        <span class="font-bold text-sm text-secondary">MGF</span>
+                                        <i class="fas fa-building text-xs text-gray-400"></i>
+                                    </div>
+                                    <p class="text-xs text-gray-500">Mezan Gold Fund</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-secondary">PKR 232.78</p>
+                                <div class="flex items-center gap-1 justify-end">
+                                    <span class="text-xs text-gray-500">AUM: 10,430,170</span>
+                                    <span class="text-xs text-danger">▼ -13.17 (-0.35%)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 text-center">
+                        <a href="#" class="text-xs text-primary font-medium hover:underline">View All</a>
+                    </div>
+                </div>
+
+                <!-- Upcoming Payouts Section -->
+                <div class="bg-white rounded-xl shadow-sm">
+                    <div class="p-4 border-b border-gray-100">
+                        <h3 class="font-bold text-secondary">Upcoming Payouts</h3>
+                    </div>
+                    
+                    <div class="divide-y divide-gray-100">
+                        <div class="stock-card p-4 cursor-pointer">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 bg-success/10 text-success rounded flex items-center justify-center text-xs font-bold">XD</span>
+                                    <span class="font-bold text-sm text-secondary">FFC</span>
+                                </div>
+                                <span class="text-xs text-gray-500">Fauji Fertilizer Com...</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <div>
+                                    <p class="text-gray-500">Ex-Date</p>
+                                    <p class="font-medium text-secondary">05-03-2026</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-gray-500">Payout %</p>
+                                    <p class="font-medium text-success">85%</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stock-card p-4 cursor-pointer">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 bg-success/10 text-success rounded flex items-center justify-center text-xs font-bold">XD</span>
+                                    <span class="font-bold text-sm text-secondary">LCI</span>
+                                </div>
+                                <span class="text-xs text-gray-500">Lucky Core Industr...</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <div>
+                                    <p class="text-gray-500">Ex-Date</p>
+                                    <p class="font-medium text-secondary">03-03-2026</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-gray-500">Payout %</p>
+                                    <p class="font-medium text-success">262.5%</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stock-card p-4 cursor-pointer">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 bg-success/10 text-success rounded flex items-center justify-center text-xs font-bold">XD</span>
+                                    <span class="font-bold text-sm text-secondary">SNBL</span>
+                                </div>
+                                <span class="text-xs text-gray-500">Soneri Bank Limited</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <div>
+                                    <p class="text-gray-500">Ex-Date</p>
+                                    <p class="font-medium text-secondary">02-03-2026</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-gray-500">Payout %</p>
+                                    <p class="font-medium text-success">15%</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stock-card p-4 cursor-pointer">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 bg-success/10 text-success rounded flex items-center justify-center text-xs font-bold">XD</span>
+                                    <span class="font-bold text-sm text-secondary">PIAA</span>
+                                </div>
+                                <span class="text-xs text-gray-500">Pakistan Int. Airline</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <div>
+                                    <p class="text-gray-500">Ex-Date</p>
+                                    <p class="font-medium text-secondary">01-03-2026</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-gray-500">Payout %</p>
+                                    <p class="font-medium text-success">25%</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 text-center">
+                        <a href="#" class="text-xs text-primary font-medium hover:underline">View All</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Forex & Commodities Section -->
+    <section class="py-6 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Forex Section -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-secondary">Forex</h3>
+                        <div class="flex gap-2">
+                            <button class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-chevron-left text-xs"></i>
+                            </button>
+                            <button class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-chevron-right text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="rate-card bg-gray-50 rounded-xl p-4 border border-gray-100">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-2xl">🇦🇪</span>
+                                <span class="text-xs font-medium text-secondary">AED/PKR</span>
+                            </div>
+                            <p class="text-lg font-bold text-secondary">PKR 76.18</p>
+                            <p class="text-xs text-success">▲ 0.07 (0.10%)</p>
+                        </div>
+
+                        <div class="rate-card bg-gray-50 rounded-xl p-4 border border-gray-100">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-2xl">🇦🇺</span>
+                                <span class="text-xs font-medium text-secondary">AUD/PKR</span>
+                            </div>
+                            <p class="text-lg font-bold text-secondary">PKR 184.09</p>
+                            <p class="text-xs text-success">▲ 0.54 (0.29%)</p>
+                        </div>
+
+                        <div class="rate-card bg-gray-50 rounded-xl p-4 border border-gray-100">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-2xl">🇧🇭</span>
+                                <span class="text-xs font-medium text-secondary">BHD/PKR</span>
+                            </div>
+                            <p class="text-lg font-bold text-secondary">PKR 742.09</p>
+                            <p class="text-xs text-success">▲ 0.88 (0.12%)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Commodities Section -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-secondary">Commodities</h3>
+                        <div class="flex gap-2">
+                            <button class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-chevron-left text-xs"></i>
+                            </button>
+                            <button class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-chevron-right text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="rate-card bg-gray-50 rounded-xl p-4 border border-gray-100">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-2xl">🥇</span>
+                                <span class="text-xs font-medium text-secondary">GOLD</span>
+                            </div>
+                            <p class="text-lg font-bold text-secondary">PKR 512,500</p>
+                            <p class="text-xs text-gray-500">-4500 (0.00%)</p>
+                        </div>
+
+                        <div class="rate-card bg-gray-50 rounded-xl p-4 border border-gray-100">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-2xl">🥈</span>
+                                <span class="text-xs font-medium text-secondary">XAG</span>
+                            </div>
+                            <p class="text-lg font-bold text-secondary">PKR 6,863</p>
+                            <p class="text-xs text-gray-500">(0.00%)</p>
+                        </div>
+
+                        <div class="rate-card bg-gray-50 rounded-xl p-4 border border-gray-100">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs font-bold bg-gray-200 px-1 rounded">Pd</span>
+                                <span class="text-xs font-medium text-secondary">XPD</span>
+                            </div>
+                            <p class="text-lg font-bold text-secondary">PKR 176,463</p>
+                            <p class="text-xs text-gray-500">-5536 (0.00%)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-secondary text-white pt-12 pb-6">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <a href="index.html" class="flex items-center gap-2 mb-6 cursor-pointer">
+                        <div class="w-10 h-10 bg-primary rounded flex items-center justify-center">
+                            <div class="w-5 h-5 bg-white transform rotate-45 rounded-sm"></div>
+                        </div>
+                        <div>
+                            <span class="text-xl font-bold block">sarmaaya</span>
+                            <span class="text-xs text-gray-400" style="font-family: 'Noto Naskh Arabic', serif;">سرمایہ</span>
+                        </div>
+                    </a>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-8 h-8 rounded bg-blue-600 flex items-center justify-center hover:bg-blue-700 transition">
+                            <i class="fab fa-facebook-f text-sm"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded bg-pink-600 flex items-center justify-center hover:bg-pink-700 transition">
+                            <i class="fab fa-instagram text-sm"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded bg-red-600 flex items-center justify-center hover:bg-red-700 transition">
+                            <i class="fab fa-youtube text-sm"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded bg-sky-500 flex items-center justify-center hover:bg-sky-600 transition">
+                            <i class="fab fa-twitter text-sm"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4 text-sm">Products</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="trainings.html" class="hover:text-white transition">Trainings</a></li>
+                        <li><a href="#" class="hover:text-white transition">Market Overview</a></li>
+                        <li><a href="zar.html" class="hover:text-white transition">Portfolio</a></li>
+                        <li><a href="#" class="hover:text-white transition">Trading View</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4 text-sm">Company</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Careers</a></li>
+                        <li><a href="#" class="hover:text-white transition">Terms & Conditions</a></li>
+                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4 text-sm">Account</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="login.html" class="hover:text-white transition">Login</a></li>
+                        <li><a href="signup.html" class="hover:text-white transition">Sign Up</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-xs text-gray-500">
+                    &copy; 2026 SARMAAYA.PK
+                </div>
+                
+                <div class="flex gap-3">
+                    <a href="#" class="flex items-center gap-2 bg-white text-gray-800 px-4 py-2 rounded-lg text-xs font-medium hover:bg-gray-100 transition">
+                        <i class="fab fa-apple text-xl"></i>
+                        <div class="leading-tight">
+                            <div class="text-[10px]">Download on the</div>
+                            <div class="font-bold">App Store</div>
+                        </div>
+                    </a>
+                    <a href="#" class="flex items-center gap-2 bg-white text-gray-800 px-4 py-2 rounded-lg text-xs font-medium hover:bg-gray-100 transition">
+                        <i class="fab fa-google-play text-xl"></i>
+                        <div class="leading-tight">
+                            <div class="text-[10px]">Download on the</div>
+                            <div class="font-bold">Google Play</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Message Us Button -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <button class="bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-full shadow-lg flex items-center gap-2 transition hover:scale-105">
+            <i class="fab fa-whatsapp text-lg"></i>
+            <span class="text-sm font-medium">Message Us</span>
+        </button>
+    </div>
+
+</body>
+</html>
